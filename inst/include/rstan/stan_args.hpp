@@ -13,6 +13,7 @@
 // #include <Rinternals.h>
 
 #include <algorithm>
+#include <ctime>
 #include <rstan/io/r_ostream.hpp>
 #include <stan/version.hpp>
 

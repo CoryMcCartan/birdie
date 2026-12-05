@@ -32,7 +32,6 @@ with entries like \code{"Massachusetts"}.}
 
 \item{counts}{If \code{TRUE}, return the table as actual population counts; if
 \code{FALSE}, return table as percentages within each geography.}
-
 }
 \value{
 A data frame with geographic identifier column(s) and six columns

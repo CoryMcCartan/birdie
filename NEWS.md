@@ -1,3 +1,8 @@
+# birdie 0.8.1
+
+* Fix compilation on CRAN's Fedora Clang build by including `<ctime>` in the
+  bundled Stan header that uses `std::time`.
+
 # birdie 0.8.0
 
 * Update the built-in surname and geography (state and ZIP code) race tables

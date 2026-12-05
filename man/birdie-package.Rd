@@ -27,6 +27,11 @@ Useful links:
 \author{
 \strong{Maintainer}: Cory McCartan \email{mccartan@psu.edu}
 
+Authors:
+\itemize{
+  \item Cory McCartan \email{mccartan@psu.edu}
+}
+
 Other contributors:
 \itemize{
   \item Kosuke Imai \email{imai@harvard.edu} [contributor]

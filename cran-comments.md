@@ -1,18 +1,17 @@
 ## Test environments
-* local R installation (macOS 14.5, arm64), R 4.5.0
-* Windows Server 2022 x64 (build 20348) (on winbuilder) (devel)
-* macOS 14.5 (on GitHub Actions), (release)
-* Windows Server 2022 10.0.20348 (on GitHub Actions), (release)
-* ubuntu 22.04.4 (on GitHub Actions), (devel)
-* ubuntu 22.04.4 (on GitHub Actions), (release)
-* ubuntu 22.04.4 (on GitHub Actions), (old release R 4.4)
+* local R installation R 4.6.0
+* macOS (on GitHub Actions), (release)
+* Windows Server (on GitHub Actions), (release)
+* ubuntu-latest (on GitHub Actions), (devel)
+* ubuntu-latest (on GitHub Actions), (release)
+* ubuntu-latest (on GitHub Actions), (old release)
 
 ## R CMD check results
 
 0 errors | 0 warnings | 0 notes
 
-* This submission fixes installation errors on CRAN due to a recent update of
-  StanHeaders.
+* This submission fixes installation errors on CRAN due to a missing <ctime>
+  import in a bundled Stan header.
 
 * GNU make is a SystemRequirement in order to compile Stan models.
 
