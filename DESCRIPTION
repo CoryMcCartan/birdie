@@ -25,7 +25,7 @@ Imports:
     methods,
     stringi,
     stringr,
-    RcppParallel (>= 5.0.1),
+    RcppParallel (>= 5.1.1),
     SQUAREM
 Suggests:
     daarem,
@@ -41,7 +41,7 @@ LinkingTo:
     cli,
     BH (>= 1.66.0),
     RcppEigen (>= 0.3.3.3.0),
-    RcppParallel (>= 5.0.1),
+    RcppParallel (>= 5.1.1),
     RcppThread,
     StanHeaders (>= 2.39.1)
 License: GPL (>= 3)

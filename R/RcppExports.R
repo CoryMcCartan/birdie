@@ -5,20 +5,20 @@ calc_bayes_bisg <- function(S, GX, p_sr, p_gxr, p_r) {
     .Call(`_birdie_calc_bayes_bisg`, S, GX, p_sr, p_gxr, p_r)
 }
 
-calc_bayes <- function(Y, X, lik, prior, n_x, n_y) {
-    .Call(`_birdie_calc_bayes`, Y, X, lik, prior, n_x, n_y)
+calc_bayes <- function(Y, X, lik, prior, n_x, n_y, threads = 1L) {
+    .Call(`_birdie_calc_bayes`, Y, X, lik, prior, n_x, n_y, threads)
 }
 
-dirichlet_map <- function(Y, X, p_rxs, prior_yr, n_x) {
-    .Call(`_birdie_dirichlet_map`, Y, X, p_rxs, prior_yr, n_x)
+dirichlet_map <- function(Y, X, p_rxs, prior_yr, n_x, threads = 1L) {
+    .Call(`_birdie_dirichlet_map`, Y, X, p_rxs, prior_yr, n_x, threads)
 }
 
-em_dirichlet <- function(curr, Y, X, p_rxs, prior_yr, n_x, sum_only = FALSE) {
-    .Call(`_birdie_em_dirichlet`, curr, Y, X, p_rxs, prior_yr, n_x, sum_only)
+em_dirichlet <- function(curr, Y, X, p_rxs, prior_yr, n_x, sum_only = FALSE, threads = 1L) {
+    .Call(`_birdie_em_dirichlet`, curr, Y, X, p_rxs, prior_yr, n_x, sum_only, threads)
 }
 
-em_dirichlet_wt <- function(curr, Y, X, wt, p_rxs, prior_yr, n_x) {
-    .Call(`_birdie_em_dirichlet_wt`, curr, Y, X, wt, p_rxs, prior_yr, n_x)
+em_dirichlet_wt <- function(curr, Y, X, wt, p_rxs, prior_yr, n_x, threads = 1L) {
+    .Call(`_birdie_em_dirichlet_wt`, curr, Y, X, wt, p_rxs, prior_yr, n_x, threads)
 }
 
 gibbs_dir_step <- function(Y, X, wt, p_ryxs, prior_yr, n_x) {
