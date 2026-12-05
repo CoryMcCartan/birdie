@@ -105,3 +105,23 @@ test_that("BIRDiE catches errors", {
         "Last name"
     )
 })
+
+test_that("EM estimates do not depend on the number of threads", {
+    ctrl = birdie.ctrl(abstol=1e-3, max_iter=200)
+    w = runif(nrow(pseudo_vf))
+    fit_with = function(threads, ...) {
+        RcppParallel::setThreadOptions(numThreads = threads)
+        on.exit(RcppParallel::setThreadOptions(numThreads = "auto"))
+        birdie(r_probs, turnout ~ proc_zip(zip), data=pseudo_vf, ctrl=ctrl, ...)
+    }
+    expect_identical(fit_with(1)$est, fit_with(2)$est)
+    expect_identical(fit_with(1, weights=w)$est, fit_with(2, weights=w)$est)
+    expect_identical(fitted(fit_with(1)), fitted(fit_with(2)))
+})
+
+test_that("integer race probability matrices are accepted", {
+    p = matrix(0L, nrow(pseudo_vf), 2, dimnames=list(NULL, c("pr_a", "pr_b")))
+    p[cbind(seq_len(nrow(p)), sample(1:2, nrow(p), replace=TRUE))] = 1L
+    expect_s3_class(birdie(p, turnout ~ 1, data=pseudo_vf,
+                           ctrl=birdie.ctrl(abstol=1e-3, max_iter=50)), "birdie")
+})

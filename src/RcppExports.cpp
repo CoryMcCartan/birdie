@@ -28,14 +28,14 @@ BEGIN_RCPP
 END_RCPP
 }
 // calc_bayes
-Eigen::MatrixXd calc_bayes(const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::VectorXd lik, const Eigen::MatrixXd prior, int n_x, int n_y);
+NumericMatrix calc_bayes(const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::VectorXd lik, const Eigen::Map<Eigen::MatrixXd> prior, int n_x, int n_y);
 RcppExport SEXP _birdie_calc_bayes(SEXP YSEXP, SEXP XSEXP, SEXP likSEXP, SEXP priorSEXP, SEXP n_xSEXP, SEXP n_ySEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< const Eigen::VectorXi >::type Y(YSEXP);
     Rcpp::traits::input_parameter< const Eigen::VectorXi >::type X(XSEXP);
     Rcpp::traits::input_parameter< const Eigen::VectorXd >::type lik(likSEXP);
-    Rcpp::traits::input_parameter< const Eigen::MatrixXd >::type prior(priorSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type prior(priorSEXP);
     Rcpp::traits::input_parameter< int >::type n_x(n_xSEXP);
     Rcpp::traits::input_parameter< int >::type n_y(n_ySEXP);
     rcpp_result_gen = Rcpp::wrap(calc_bayes(Y, X, lik, prior, n_x, n_y));
@@ -43,13 +43,13 @@ BEGIN_RCPP
 END_RCPP
 }
 // dirichlet_map
-Eigen::VectorXd dirichlet_map(const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::MatrixXd p_rxs, const Eigen::MatrixXd prior_yr, int n_x);
+Eigen::VectorXd dirichlet_map(const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::Map<Eigen::MatrixXd> p_rxs, const Eigen::MatrixXd prior_yr, int n_x);
 RcppExport SEXP _birdie_dirichlet_map(SEXP YSEXP, SEXP XSEXP, SEXP p_rxsSEXP, SEXP prior_yrSEXP, SEXP n_xSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< const Eigen::VectorXi >::type Y(YSEXP);
     Rcpp::traits::input_parameter< const Eigen::VectorXi >::type X(XSEXP);
-    Rcpp::traits::input_parameter< const Eigen::MatrixXd >::type p_rxs(p_rxsSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type p_rxs(p_rxsSEXP);
     Rcpp::traits::input_parameter< const Eigen::MatrixXd >::type prior_yr(prior_yrSEXP);
     Rcpp::traits::input_parameter< int >::type n_x(n_xSEXP);
     rcpp_result_gen = Rcpp::wrap(dirichlet_map(Y, X, p_rxs, prior_yr, n_x));
@@ -57,14 +57,14 @@ BEGIN_RCPP
 END_RCPP
 }
 // em_dirichlet
-Eigen::VectorXd em_dirichlet(const Eigen::VectorXd curr, const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::MatrixXd p_rxs, const Eigen::MatrixXd prior_yr, int n_x, bool sum_only);
+Eigen::VectorXd em_dirichlet(const Eigen::VectorXd curr, const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::Map<Eigen::MatrixXd> p_rxs, const Eigen::MatrixXd prior_yr, int n_x, bool sum_only);
 RcppExport SEXP _birdie_em_dirichlet(SEXP currSEXP, SEXP YSEXP, SEXP XSEXP, SEXP p_rxsSEXP, SEXP prior_yrSEXP, SEXP n_xSEXP, SEXP sum_onlySEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< const Eigen::VectorXd >::type curr(currSEXP);
     Rcpp::traits::input_parameter< const Eigen::VectorXi >::type Y(YSEXP);
     Rcpp::traits::input_parameter< const Eigen::VectorXi >::type X(XSEXP);
-    Rcpp::traits::input_parameter< const Eigen::MatrixXd >::type p_rxs(p_rxsSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type p_rxs(p_rxsSEXP);
     Rcpp::traits::input_parameter< const Eigen::MatrixXd >::type prior_yr(prior_yrSEXP);
     Rcpp::traits::input_parameter< int >::type n_x(n_xSEXP);
     Rcpp::traits::input_parameter< bool >::type sum_only(sum_onlySEXP);
@@ -73,7 +73,7 @@ BEGIN_RCPP
 END_RCPP
 }
 // em_dirichlet_wt
-Eigen::VectorXd em_dirichlet_wt(const Eigen::VectorXd curr, const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::VectorXd wt, const Eigen::MatrixXd p_rxs, const Eigen::MatrixXd prior_yr, int n_x);
+Eigen::VectorXd em_dirichlet_wt(const Eigen::VectorXd curr, const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::VectorXd wt, const Eigen::Map<Eigen::MatrixXd> p_rxs, const Eigen::MatrixXd prior_yr, int n_x);
 RcppExport SEXP _birdie_em_dirichlet_wt(SEXP currSEXP, SEXP YSEXP, SEXP XSEXP, SEXP wtSEXP, SEXP p_rxsSEXP, SEXP prior_yrSEXP, SEXP n_xSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
@@ -81,7 +81,7 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const Eigen::VectorXi >::type Y(YSEXP);
     Rcpp::traits::input_parameter< const Eigen::VectorXi >::type X(XSEXP);
     Rcpp::traits::input_parameter< const Eigen::VectorXd >::type wt(wtSEXP);
-    Rcpp::traits::input_parameter< const Eigen::MatrixXd >::type p_rxs(p_rxsSEXP);
+    Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type p_rxs(p_rxsSEXP);
     Rcpp::traits::input_parameter< const Eigen::MatrixXd >::type prior_yr(prior_yrSEXP);
     Rcpp::traits::input_parameter< int >::type n_x(n_xSEXP);
     rcpp_result_gen = Rcpp::wrap(em_dirichlet_wt(curr, Y, X, wt, p_rxs, prior_yr, n_x));

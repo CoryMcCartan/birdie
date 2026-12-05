@@ -1,3 +1,13 @@
+# birdie (development version)
+
+* Faster EM for `cat_dir()` models. The EM steps no longer copy the race
+  probability matrix on every iteration, and they run in parallel with
+  RcppParallel (set the number of threads with
+  `RcppParallel::setThreadOptions()`). The estimates are identical to those of
+  earlier versions for any number of threads. On a voter file of 22.8 million
+  rows and 154 classes, an EM step took about 1 second on 16 threads, compared
+  with about 30 seconds before.
+
 # birdie 0.8.0
 
 * Update the built-in surname and geography (state and ZIP code) race tables
