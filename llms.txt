@@ -71,12 +71,14 @@ inputs.
 You can install the latest version of the package from CRAN with:
 
 ``` r
+
 install.packages("birdie")
 ```
 
 You can also install the development version with:
 
 ``` r
+
 # install.packages("remotes")
 remotes::install_github("CoryMcCartan/birdie")
 ```
@@ -93,6 +95,7 @@ you estimate the distribution of an outcome variable by race using the
 function.
 
 ``` r
+
 library(birdie)
 
 data(pseudo_vf)
@@ -113,6 +116,7 @@ To compute BISG probabilities, you provide the last name and
 (optionally) geography variables as part of a formula.
 
 ``` r
+
 r_probs = bisg(~ nm(last_name) + zip(zip), data=pseudo_vf)
 
 head(r_probs)
@@ -135,6 +139,7 @@ inference, which will also let us capture the uncertainty in our
 estimates.
 
 ``` r
+
 fit = birdie(r_probs, turnout ~ proc_zip(zip), data=pseudo_vf,
              family=cat_dir(), algorithm="gibbs")
 #> Using weakly informative empirical Bayes prior for Pr(Y | R)
@@ -163,6 +168,7 @@ visualize the estimated distributions
 ([`plot()`](https://rdrr.io/r/graphics/plot.default.html)).
 
 ``` r
+
 coef(fit)
 #>         white     black      hisp     asian      aian     other
 #> no  0.2934753 0.3403649 0.3720582 0.5687325 0.6847874 0.4994076

@@ -1,5 +1,21 @@
 # Changelog
 
+## birdie 0.8.0
+
+CRAN release: 2026-09-09
+
+- Update the built-in surname and geography (state and ZIP code) race
+  tables used by
+  [`bisg()`](http://corymccartan.com/birdie/reference/bisg.md) to the
+  2020 decennial census.
+- Update the default national race distribution used by
+  [`p_r_natl()`](http://corymccartan.com/birdie/reference/p_r_natl.md)
+  to the 2024 American Community Survey, extend its time series through
+  2024, and add voting-age population statistics for 2009 onward.
+- Improved and stabilized BISG estimation in small datasets
+  ([\#22](https://github.com/CoryMcCartan/birdie/issues/22))
+- Improved README and documentation
+
 ## birdie 0.7.1
 
 CRAN release: 2025-07-24

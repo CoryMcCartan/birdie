@@ -4,6 +4,7 @@ This document will walk you through how to use `birdie`. First, load in
 the package.
 
 ``` r
+
 library(birdie)
 library(dplyr)
 ```
@@ -12,6 +13,7 @@ For a concrete example, we’ll use some fake voter file data. Our goal is
 to estimate turnout rates by race.
 
 ``` r
+
 data(pseudo_vf)
 
 print(pseudo_vf)
@@ -37,6 +39,7 @@ distribution of turnout given race, along with the marginal distribution
 of each variable.
 
 ``` r
+
 p_xr = prop.table(table(pseudo_vf$turnout, pseudo_vf$race), margin=2)
 p_x = prop.table(table(pseudo_vf$turnout))
 p_r = prop.table(table(pseudo_vf$race))
@@ -68,21 +71,22 @@ of geographies can be used as well—just read the documentation for
 [`bisg()`](http://corymccartan.com/birdie/reference/bisg.md).
 
 ``` r
+
 r_probs = bisg(~ nm(last_name) + zip(zip), data=pseudo_vf, p_r=p_r)
 print(r_probs)
 #> # A tibble: 5,000 × 6
-#>    pr_white pr_black  pr_hisp pr_asian  pr_aian pr_other
-#>       <dbl>    <dbl>    <dbl>    <dbl>    <dbl>    <dbl>
-#>  1    0.971  0.00517 0.00201  0.000144 0.0136    0.00819
-#>  2    0.128  0.860   0.00186  0.000169 0.00104   0.00920
-#>  3    0.979  0.00539 0.00436  0.00232  0.000606  0.00837
-#>  4    0.521  0.459   0.00535  0.000219 0.00150   0.0124 
-#>  5    0.989  0.00165 0.00257  0.000319 0.00182   0.00506
-#>  6    0.522  0.431   0.0175   0.00125  0.00384   0.0242 
-#>  7    0.112  0.859   0.0113   0.000720 0.00190   0.0153 
-#>  8    0.991  0.00794 0.000766 0        0         0      
-#>  9    0.701  0.283   0.00183  0.000160 0.00136   0.0122 
-#> 10    0.854  0.133   0.00265  0.000204 0.00241   0.00845
+#>    pr_white pr_black  pr_hisp  pr_asian  pr_aian pr_other
+#>       <dbl>    <dbl>    <dbl>     <dbl>    <dbl>    <dbl>
+#>  1   0.963   0.00953 0.00121  0.0000659 0.0136    0.0122 
+#>  2   0.104   0.888   0.000799 0.0000399 0.00118   0.00552
+#>  3   0.979   0.00903 0.00190  0.00137   0.000899  0.00738
+#>  4   0.441   0.546   0.00182  0.0000674 0.00172   0.00948
+#>  5   0.986   0.00306 0.00155  0.000147  0.00183   0.00760
+#>  6   0.419   0.555   0.00775  0.000553  0.00335   0.0138 
+#>  7   0.0776  0.910   0.00332  0.000473  0.00142   0.00756
+#>  8   0.990   0.00822 0.00175  0         0         0      
+#>  9   0.602   0.383   0.000779 0.0000580 0.00332   0.0108 
+#> 10   0.807   0.179   0.00130  0.0000955 0.00152   0.0106 
 #> # ℹ 4,990 more rows
 ```
 
@@ -114,6 +118,7 @@ function, which works just like
 [`bisg()`](http://corymccartan.com/birdie/reference/bisg.md).
 
 ``` r
+
 r_probs_me = bisg_me(~ nm(last_name) + zip(zip), data=pseudo_vf, p_r=p_r, iter=2000)
 ```
 
@@ -123,12 +128,13 @@ way to see this is to estimate the marginal distribution of race from
 the probabilities.
 
 ``` r
+
 colMeans(r_probs)
 #>    pr_white    pr_black     pr_hisp    pr_asian     pr_aian    pr_other 
-#> 0.656372686 0.277807934 0.032031532 0.010139008 0.009564482 0.014084358
+#> 0.617554707 0.327739008 0.023923009 0.007827558 0.010966363 0.011989354
 colMeans(r_probs_me)
 #>  pr_white  pr_black   pr_hisp  pr_asian   pr_aian  pr_other 
-#> 0.7088985 0.2001178 0.0434308 0.0186150 0.0118447 0.0170932
+#> 0.6815940 0.1994503 0.0483536 0.0210853 0.0115523 0.0379645
 # actual 
 p_r
 #> 
@@ -150,6 +156,7 @@ For example, we could try to estimate turnout rates by race, using the
 BISG probabilities as weights:
 
 ``` r
+
 est_weighted(r_probs, turnout ~ 1, data=pseudo_vf)
 #> Weighted estimator
 #> Formula: turnout ~ 1
@@ -157,8 +164,8 @@ est_weighted(r_probs, turnout ~ 1, data=pseudo_vf)
 #> Number of obs: 5,000; groups: 1
 #> Estimated distribution:
 #>     white black  hisp asian  aian other
-#> no  0.316 0.335 0.385 0.531 0.502 0.341
-#> yes 0.684 0.665 0.615 0.469 0.498 0.659
+#> no  0.316 0.334 0.375 0.539 0.488 0.342
+#> yes 0.684 0.666 0.625 0.461 0.512 0.658
 ```
 
 However, as discussed in the methodology paper ([McCartan et
@@ -194,43 +201,36 @@ package, the columns may be named differently. The `prefix` parameter to
 you specify the naming convention for your probabilities.
 
 ``` r
+
 fit = birdie(r_probs, turnout ~ (1 | proc_zip(zip)), data=pseudo_vf, family=cat_mixed())
 #> Using default prior for Pr(Y | R):
 #> → Prior scale on intercepts: 2.0
 #> → Prior scale on fixed effects coefficients: 0.2
 #> → Prior mean of random effects standard deviation: 0.10
-#> ⠙ EM iterations 3 done (1/s) | 2.9s
+#> ⠙ EM iterations 5 done (2.3/s) | 2.2s
 #> 
-#> ⠹ EM iterations 6 done (1/s) | 5.7s
+#> ⠹ EM iterations 9 done (2.1/s) | 4.3s
 #> 
-#> ⠸ EM iterations 11 done (1.2/s) | 9.1s
+#> ⠸ EM iterations 16 done (2.3/s) | 6.9s
 #> 
-#> ⠼ EM iterations 17 done (1.4/s) | 11.9s
+#> ⠼ EM iterations 31 done (3.2/s) | 9.8s
 #> 
-#> ⠴ EM iterations 25 done (1.7/s) | 14.8s
+#> ⠴ EM iterations 42 done (3.3/s) | 12.8s
 #> 
-#> ⠦ EM iterations 41 done (2.3/s) | 17.8s
+#> ⠦ EM iterations 77 done (4.9/s) | 15.8s
 #> 
-#> ⠧ EM iterations 62 done (3/s) | 20.7s
-#> 
-#> ⠇ EM iterations 99 done (4.2/s) | 23.8s
-#> 
-#> ⠏ EM iterations 146 done (5.5/s) | 26.8s
-#> 
-#> ⠏ EM iterations 148 done (5.5/s) | 26.9s
+#> ⠦ EM iterations 134 done (7.6/s) | 17.6s
 #> 
 #> This message is displayed once every 8 hours.
-#> Warning in birdie(r_probs, turnout ~ (1 | proc_zip(zip)), data = pseudo_vf, :
-#> Final M step did not converge.
 print(fit)
 #> Categorical mixed-effects BIRDiE model
 #> Formula: turnout ~ (1 | proc_zip(zip))
 #>    Data: pseudo_vf
 #> Number of obs: 5,000
 #> Estimated distribution:
-#>     white black  hisp asian aian other
-#> no  0.293 0.365 0.418 0.582 0.63   0.5
-#> yes 0.707 0.635 0.582 0.418 0.37   0.5
+#>     white black  hisp asian  aian other
+#> no  0.295 0.357 0.416 0.596 0.611 0.512
+#> yes 0.705 0.643 0.584 0.404 0.389 0.488
 ```
 
 ### Types of BIRDiE Models
@@ -265,32 +265,34 @@ produces a matrix, while the latter returns a tidy data frame that may
 be useful in plotting or in downstream analyses.
 
 ``` r
+
 tidy(fit)
 #> # A tibble: 12 × 3
 #>    turnout race  estimate
 #>    <chr>   <chr>    <dbl>
-#>  1 no      white    0.293
-#>  2 yes     white    0.707
-#>  3 no      black    0.365
-#>  4 yes     black    0.635
-#>  5 no      hisp     0.418
-#>  6 yes     hisp     0.582
-#>  7 no      asian    0.582
-#>  8 yes     asian    0.418
-#>  9 no      aian     0.630
-#> 10 yes     aian     0.370
-#> 11 no      other    0.500
-#> 12 yes     other    0.500
+#>  1 no      white    0.295
+#>  2 yes     white    0.705
+#>  3 no      black    0.357
+#>  4 yes     black    0.643
+#>  5 no      hisp     0.416
+#>  6 yes     hisp     0.584
+#>  7 no      asian    0.596
+#>  8 yes     asian    0.404
+#>  9 no      aian     0.611
+#> 10 yes     aian     0.389
+#> 11 no      other    0.512
+#> 12 yes     other    0.488
 ```
 
 These estimates are quite close to the true distribution of turnout and
 race for most racial groups:
 
 ``` r
+
 coef(fit)
-#>         white    black      hisp     asian      aian     other
-#> no  0.2934354 0.365126 0.4176148 0.5822111 0.6302515 0.4998677
-#> yes 0.7065646 0.634874 0.5823852 0.4177889 0.3697485 0.5001323
+#>         white     black      hisp     asian      aian     other
+#> no  0.2947264 0.3568307 0.4159315 0.5959655 0.6108948 0.5121529
+#> yes 0.7052736 0.6431693 0.5840685 0.4040345 0.3891052 0.4878471
 p_xr # Actual
 #>      
 #>           white     black      hisp     asian      aian     other
@@ -307,16 +309,17 @@ either [`coef()`](https://rdrr.io/r/stats/coef.html) or
 [`tidy()`](https://generics.r-lib.org/reference/tidy.html).
 
 ``` r
+
 head(tidy(fit, subgroup=TRUE))
 #> # A tibble: 6 × 4
 #>   zip   turnout race  estimate
 #>   <fct> <chr>   <chr>    <dbl>
-#> 1 28748 no      white  0.265  
-#> 2 28748 yes     white  0.735  
-#> 3 28748 no      black  0.994  
-#> 4 28748 yes     black  0.00569
-#> 5 28748 no      hisp   0.00468
-#> 6 28748 yes     hisp   0.995
+#> 1 28748 no      white  0.256  
+#> 2 28748 yes     white  0.744  
+#> 3 28748 no      black  0.997  
+#> 4 28748 yes     black  0.00293
+#> 5 28748 no      hisp   0.00819
+#> 6 28748 yes     hisp   0.992
 ```
 
 ### Generating improved individual BISG probabilities
@@ -333,16 +336,17 @@ Accessing these improved probabilities is simple with the
 [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) function.
 
 ``` r
+
 head(fitted(fit))
 #> # A tibble: 6 × 6
 #>    pr_white  pr_black   pr_hisp   pr_asian  pr_aian pr_other
 #>       <dbl>     <dbl>     <dbl>      <dbl>    <dbl>    <dbl>
-#> 1 0.969     0.0000399 0.00272   0.000102   0.0179   0.0105  
-#> 2 0.0000477 0.999     0.0000416 0.0000414  0.000543 0.000191
-#> 3 0.988     0.0112    0.0000355 0.00000324 0.000215 0.000207
-#> 4 0.534     0.463     0.0000144 0.00000618 0.00189  0.000268
-#> 5 0.992     0.00620   0.0000455 0.000572   0.000198 0.00110 
-#> 6 0.568     0.381     0.0190    0.00134    0.00414  0.0263
+#> 1 0.965     0.0000376 0.00161   0.0000456  0.0178   0.0158  
+#> 2 0.0000328 0.999     0.0000373 0.0000237  0.000558 0.000158
+#> 3 0.979     0.0209    0.0000394 0.00000285 0.000206 0.000108
+#> 4 0.457     0.542     0.0000128 0.00000514 0.00107  0.000208
+#> 5 0.986     0.0119    0.0000495 0.000279   0.000177 0.00115 
+#> 6 0.463     0.509     0.00855   0.000597   0.00366  0.0152
 
 plot(r_probs$pr_white, fitted(fit)$pr_white, cex=0.1)
 ```
@@ -361,6 +365,7 @@ Black and Hispanic voters combined. One way to do that would be as
 follows.
 
 ``` r
+
 race_lbl = levels(pseudo_vf$race)
 calc_bh_turn = function(race_imp) {
     is_bh = race_lbl[race_imp] %in% c("black", "hisp")
@@ -379,6 +384,7 @@ the raw BISG probabilities. The BIRDiE imputations are much closer to
 the true value.
 
 ``` r
+
 est_bisg = simulate(r_probs, 200) |> # simulate() works on BISG objects too
     apply(2, calc_bh_turn) 
 
@@ -390,7 +396,7 @@ tibble(
 #> # A tibble: 1 × 3
 #>   actual est_birdie est_bisg
 #>    <dbl>      <dbl>    <dbl>
-#> 1  0.635      0.629    0.660
+#> 1  0.635      0.639    0.663
 ```
 
 ### Generating standard errors
@@ -427,12 +433,13 @@ standard errors are accessible with `$se` or using the
 plotted with [`plot()`](https://rdrr.io/r/graphics/plot.default.html).
 
 ``` r
+
 fit_boot = birdie(r_probs, turnout ~ 1, data=pseudo_vf, algorithm="em_boot", iter=200)
 #> Using weakly informative empirical Bayes prior for Pr(Y | R)
 #> This message is displayed once every 8 hours.
 
 fit_boot$se
-#>           white       black       hisp      asian      aian       other
-#> no  0.007668729 0.009652157 0.03085765 0.05576722 0.0480315 0.007873515
-#> yes 0.007668729 0.009652157 0.03085765 0.05576722 0.0480315 0.007873515
+#>           white       black       hisp      asian       aian       other
+#> no  0.007893933 0.009353492 0.03448029 0.06079219 0.04511569 0.009209401
+#> yes 0.007893933 0.009353492 0.03448029 0.06079219 0.04511569 0.009209401
 ```

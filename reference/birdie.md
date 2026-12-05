@@ -252,9 +252,9 @@ print(fit)
 #>    Data: pseudo_vf
 #> Number of obs: 5,000
 #> Estimated distribution:
-#>     white black  hisp asian  aian other
-#> no    0.3 0.358 0.391  0.61 0.768 0.269
-#> yes   0.7 0.642 0.609  0.39 0.232 0.731
+#>     white black  hisp asian aian other
+#> no  0.306 0.355 0.397 0.642 0.76 0.152
+#> yes 0.694 0.645 0.603 0.358 0.24 0.848
 fit$se # uncertainty quantification
 #> NULL
 
@@ -267,49 +267,48 @@ fit = birdie(r_probs, turnout ~ (1 | zip), data=pseudo_vf,
 #> → Prior scale on fixed effects coefficients: 0.2
 #> → Prior mean of random effects standard deviation: 0.10
 #> This message is displayed once every 8 hours.
-#> ⠙ EM iterations 3 done (1.2/s) | 2.6s
-#> ⠹ EM iterations 5 done (0.9/s) | 5.5s
-#> ⠸ EM iterations 9 done (1/s) | 8.8s
+#> ⠙ EM iterations 4 done (1.9/s) | 2.1s
+#> ⠙ EM iterations 5 done (1.7/s) | 2.9s
 
 summary(fit)
 #> Categorical mixed-effects BIRDiE model
 #> Formula: turnout ~ (1 | zip)
 #>    Data: pseudo_vf
 #> 
-#> 9 iterations and 9.4 secs to convergence
+#> 5 iterations and 2.9 secs to convergence
 #> 
 #> Number of observations: 5,000
 #> Number of groups: 618
 #> 
 #> Entropy decrease from marginal race distribution:
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#> -0.4795  0.1505  0.4227  0.4472  0.7798  1.0721 
+#> -0.4702  0.1776  0.4022  0.4423  0.7241  1.0583 
 #> Entropy decrease from BISG probabilities:
 #>     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
-#> -0.85529 -0.02126  0.01974  0.06492  0.13638  1.16925 
+#> -0.71022 -0.02311  0.01967  0.05301  0.11346  0.99199 
 #> 
 #> Estimated outcome-by-race distribution:
-#>     white black  hisp asian aian other
-#> no  0.296 0.366 0.376 0.559 0.63 0.356
-#> yes 0.704 0.634 0.624 0.441 0.37 0.644
+#>     white black  hisp asian  aian other
+#> no  0.299 0.354 0.383 0.574 0.609 0.336
+#> yes 0.701 0.646 0.617 0.426 0.391 0.664
 coef(fit)
-#>         white     black      hisp     asian      aian     other
-#> no  0.2955088 0.3655487 0.3756242 0.5590668 0.6296485 0.3561447
-#> yes 0.7044912 0.6344513 0.6243758 0.4409332 0.3703515 0.6438553
+#>        white     black      hisp    asian      aian     other
+#> no  0.298969 0.3539329 0.3834463 0.573924 0.6089805 0.3364471
+#> yes 0.701031 0.6460671 0.6165537 0.426076 0.3910195 0.6635529
 fitted(fit)
 #> # A tibble: 5,000 × 6
-#>    pr_white pr_black   pr_hisp   pr_asian  pr_aian pr_other
-#>       <dbl>    <dbl>     <dbl>      <dbl>    <dbl>    <dbl>
-#>  1  0.952   0.000953 0.0141    0.000603   0.0111     0.0213
-#>  2  0.00190 0.987    0.000289  0.000162   0.000559   0.0105
-#>  3  0.965   0.00669  0.000142  0.00000522 0.000423   0.0281
-#>  4  0.596   0.368    0.00194   0.0000264  0.00124    0.0325
-#>  5  0.983   0.00352  0.0000961 0.00191    0.000397   0.0106
-#>  6  0.555   0.271    0.0985    0.00637    0.00269    0.0658
-#>  7  0.117   0.773    0.0480    0.00545    0.00169    0.0548
-#>  8  0.964   0.00421  0.0313    0          0          0     
-#>  9  0.739   0.217    0.00995   0.000770   0.000795   0.0322
-#> 10  0.864   0.0979   0.0139    0.000968   0.00145    0.0214
+#>    pr_white pr_black  pr_hisp   pr_asian  pr_aian pr_other
+#>       <dbl>    <dbl>    <dbl>      <dbl>    <dbl>    <dbl>
+#>  1  0.933    0.00309 0.0121   0.000415   0.0103     0.0415
+#>  2  0.00592  0.982   0.000523 0.000108   0.000743   0.0111
+#>  3  0.958    0.0102  0.000732 0.00000888 0.000591   0.0304
+#>  4  0.514    0.448   0.00256  0.0000151  0.00134    0.0344
+#>  5  0.969    0.00524 0.000195 0.00126    0.000531   0.0241
+#>  6  0.481    0.388   0.0689   0.00455    0.00248    0.0551
+#>  7  0.0912   0.839   0.0258   0.00552    0.00129    0.0371
+#>  8  0.979    0.00597 0.0155   0          0          0     
+#>  9  0.652    0.299   0.00636  0.000407   0.00207    0.0398
+#> 10  0.821    0.131   0.00994  0.000673   0.000841   0.0367
 #> # ℹ 4,990 more rows
 # }
 ```

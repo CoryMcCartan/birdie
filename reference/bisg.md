@@ -53,8 +53,11 @@ simulate(object, nsim = 1, seed = NULL, ...)
   then `bisg()` will automatically be able to build a table of census
   data to use in inference. If other predictor variables are included,
   or if other geographic identifiers are used, then the user must
-  specify the `p_rgx` argument below. The left-hand side of the formula
-  is ignored. See the examples section below for sample formulas.
+  specify the `p_rgx` argument below. In this case, do *not* label the
+  geographic variables with [`zip()`](https://rdrr.io/r/utils/zip.html)
+  or `state()`, just include them as normal variables in the formula.
+  The left-hand side of the formula is ignored. See the examples section
+  below for sample formulas.
 
 - data:
 
@@ -66,13 +69,14 @@ simulate(object, nsim = 1, seed = NULL, ...)
   Defaults to U.S. demographics as provided by
   [`p_r_natl()`](http://corymccartan.com/birdie/reference/p_r_natl.md).
   Can also set `p_r="est"` or `"estimate"` to estimate this from the
-  geographic distribution. Since the prior distribution on race strongly
-  affects the calibration of the BISG probabilities and thus the
-  accuracy of downstream estimates, users are encouraged to think
-  carefully about an appropriate value for `p_r`. If no prior
-  information on the racial makeup of the sample is available, and yet
-  the sample is very different from the overall U.S. population, then
-  `p_r="estimate"` will likely produce superior results.
+  observed surname and geographic distribution using an EM algorithm.
+  Since the prior distribution on race strongly affects the calibration
+  of the BISG probabilities and thus the accuracy of downstream
+  estimates, users are encouraged to think carefully about an
+  appropriate value for `p_r`. If no prior information on the racial
+  makeup of the sample is available, and yet the sample is very
+  different from the overall U.S. population, then `p_r="estimate"` will
+  likely produce superior results.
 
 - p_rgx:
 
@@ -86,11 +90,23 @@ simulate(object, nsim = 1, seed = NULL, ...)
   distribution of each tract. If `formula` contains only labeled terms
   (like [`zip()`](https://rdrr.io/r/utils/zip.html)), then by default
   `p_rgx` will be constructed automatically from the most recent Census
-  data. This table will be normalized by row, so it can be provided as
-  population counts as well. Counts are required for `bisg_me()`. The
+  data. Thus, if a custom `p_rgx` is desired, do *not* use geographic
+  labellers like [`zip()`](https://rdrr.io/r/utils/zip.html) in the
+  formula.
+
+  The `p_rgx` table will be normalized by row, so it can be provided as
+  population counts as well. Column totals are used to calculate the
+  reference race distribution, so counts are preferred and are required
+  for `bisg_me()`. The
   [`census_race_geo_table()`](http://corymccartan.com/birdie/reference/census_race_geo_table.md)
   function can be helpful to prepare tables, as can be the `build_dec()`
   and `build_acs()` functions in the `censable` package.
+
+  Note that no missing values are allowed in the predictors used in
+  `p_rgx`. One can include a level `"<none>"` in the predictor columns
+  of `p_rgx`, which will be imputed with the overall `p_r`. Thus it is
+  important to preprocess `p_rgx` and/or the input data to ensure a 100%
+  match rate.
 
 - p_rs:
 
@@ -156,7 +172,9 @@ simulate(object, nsim = 1, seed = NULL, ...)
 
 An object of class `bisg`, which is just a data frame with some
 additional attributes. The data frame has rows matching the input data
-and columns for the race probabilities.
+and columns for the race probabilities. The target and reference race
+distributions are saved as the `"p_r"` and `"q_r"` attributes,
+respectively.
 
 ## Methods (by generic)
 
@@ -216,16 +234,16 @@ bisg(~ nm(last_name), data=pseudo_vf)
 #> # A tibble: 5,000 × 6
 #>    pr_white pr_black pr_hisp pr_asian pr_aian pr_other
 #>       <dbl>    <dbl>   <dbl>    <dbl>   <dbl>    <dbl>
-#>  1    0.826  0.0701   0.0305  0.00353 0.0208    0.0491
-#>  2    0.362  0.547    0.0298  0.00315 0.00454   0.0533
-#>  3    0.918  0.00887  0.0397  0.00697 0.00223   0.0240
-#>  4    0.620  0.293    0.0317  0.00379 0.00545   0.0460
-#>  5    0.892  0.0237   0.0413  0.00831 0.00295   0.0322
-#>  6    0.844  0.0790   0.0309  0.00384 0.00542   0.0370
-#>  7    0.491  0.419    0.0297  0.00390 0.00548   0.0512
-#>  8    0.982  0.00574  0.0120  0       0         0     
-#>  9    0.713  0.194    0.0319  0.00422 0.00695   0.0497
-#> 10    0.593  0.337    0.0262  0.00278 0.00406   0.0368
+#>  1    0.818  0.0712   0.0331  0.00392 0.0210    0.0528
+#>  2    0.354  0.549    0.0319  0.00345 0.00452   0.0566
+#>  3    0.912  0.00903  0.0432  0.00775 0.00225   0.0258
+#>  4    0.611  0.296    0.0342  0.00418 0.00546   0.0491
+#>  5    0.884  0.0241   0.0448  0.00923 0.00298   0.0346
+#>  6    0.837  0.0803   0.0336  0.00427 0.00547   0.0397
+#>  7    0.482  0.422    0.0320  0.00428 0.00548   0.0545
+#>  8    0.981  0.00588  0.0131  0       0         0     
+#>  9    0.704  0.197    0.0346  0.00467 0.00699   0.0531
+#> 10    0.585  0.340    0.0283  0.00307 0.00408   0.0393
 #> # ℹ 4,990 more rows
 
 r_probs = bisg(~ nm(last_name) + zip(zip), data=pseudo_vf)
@@ -237,29 +255,39 @@ summary(r_probs)
 #> 
 #> Implied marginal race distribution:
 #> pr_white pr_black  pr_hisp pr_asian  pr_aian pr_other 
-#>    0.641    0.215    0.074    0.020    0.007    0.043 
+#>    0.613    0.268    0.056    0.016    0.008    0.038 
 #> 
 #> Entropy decrease from marginal distribution:
 #>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
-#> -0.5137  0.1193  0.3315  0.3665  0.6386  1.0563 
+#> -0.4430  0.1479  0.3258  0.3761  0.6196  1.0451 
 head(predict(r_probs))
 #> [1] white black white white white white
 #> Levels: white black hisp asian aian other
+
+# Using a custom p_rgx
+# Requires a Census API key
+if (FALSE) { # \dontrun{
+d_census = census_race_geo_table(geo = "zcta", year = 2023, survey = "acs5")
+# Manually process ZIPs & convert invalid to <none>; 'GEOID' matches d_census
+pseudo_vf$GEOID = proc_zip(pseudo_vf$zip)
+r_probs_acs = bisg(~ nm(last_name) + GEOID, data=pseudo_vf, p_rgx=d_census)
+plot(r_probs$pr_black, r_probs_acs$pr_black)
+} # }
 
 data(pseudo_vf)
 bisg_me(~ nm(last_name) + zip(zip), data=pseudo_vf)
 #> # A tibble: 5,000 × 6
 #>    pr_white pr_black pr_hisp pr_asian pr_aian pr_other
 #>       <dbl>    <dbl>   <dbl>    <dbl>   <dbl>    <dbl>
-#>  1    0.963   0.005   0.004     0.001   0.016   0.011 
-#>  2    0.205   0.772   0.009     0       0.001   0.013 
-#>  3    0.977   0.001   0.01      0.006   0       0.006 
-#>  4    0.649   0.314   0.015     0       0.002   0.0200
-#>  5    0.994   0.001   0.002     0.001   0.001   0.001 
-#>  6    0.640   0.281   0.0370    0.011   0.005   0.0260
-#>  7    0.180   0.747   0.0300    0.005   0.001   0.0370
-#>  8    0.985   0.002   0.013     0       0       0     
-#>  9    0.799   0.175   0.006     0       0.004   0.016 
-#> 10    0.911   0.0750  0.005     0       0.002   0.007 
+#>  1    0.933   0.004   0.006    0.001    0.012   0.0440
+#>  2    0.226   0.720   0.009    0.002    0.004   0.0390
+#>  3    0.935   0.008   0.011    0.0210   0.001   0.024 
+#>  4    0.626   0.295   0.023    0.002    0.004   0.0500
+#>  5    0.968   0.002   0.009    0.001    0.003   0.017 
+#>  6    0.560   0.271   0.0820   0.011    0.003   0.0730
+#>  7    0.154   0.743   0.0360   0.012    0.003   0.0520
+#>  8    0.980   0.002   0.0180   0        0       0     
+#>  9    0.770   0.177   0.004    0        0.005   0.0440
+#> 10    0.875   0.0740  0.01     0.002    0.004   0.0350
 #> # ℹ 4,990 more rows
 ```

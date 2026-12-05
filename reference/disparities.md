@@ -43,23 +43,23 @@ disparities(fit)
 #> # A tibble: 60 × 6
 #>    race_1 race_2 turnout estimate_1 estimate_2 disparity
 #>    <chr>  <chr>  <chr>        <dbl>      <dbl>     <dbl>
-#>  1 black  white  no           0.358      0.300    0.0572
-#>  2 black  white  yes          0.642      0.700   -0.0572
-#>  3 hisp   white  no           0.391      0.300    0.0910
-#>  4 hisp   white  yes          0.609      0.700   -0.0910
-#>  5 asian  white  no           0.610      0.300    0.310 
-#>  6 asian  white  yes          0.390      0.700   -0.310 
-#>  7 aian   white  no           0.768      0.300    0.467 
-#>  8 aian   white  yes          0.232      0.700   -0.467 
-#>  9 other  white  no           0.269      0.300   -0.0313
-#> 10 other  white  yes          0.731      0.700    0.0313
+#>  1 black  white  no           0.355      0.306    0.0495
+#>  2 black  white  yes          0.645      0.694   -0.0495
+#>  3 hisp   white  no           0.397      0.306    0.0907
+#>  4 hisp   white  yes          0.603      0.694   -0.0907
+#>  5 asian  white  no           0.642      0.306    0.337 
+#>  6 asian  white  yes          0.358      0.694   -0.337 
+#>  7 aian   white  no           0.760      0.306    0.454 
+#>  8 aian   white  yes          0.240      0.694   -0.454 
+#>  9 other  white  no           0.152      0.306   -0.154 
+#> 10 other  white  yes          0.848      0.694    0.154 
 #> # ℹ 50 more rows
 disparities(fit, races=c("white", "black"))
 #> # A tibble: 4 × 6
 #>   race_1 race_2 turnout estimate_1 estimate_2 disparity
 #>   <chr>  <chr>  <chr>        <dbl>      <dbl>     <dbl>
-#> 1 black  white  no           0.358      0.300    0.0572
-#> 2 black  white  yes          0.642      0.700   -0.0572
-#> 3 white  black  no           0.300      0.358   -0.0572
-#> 4 white  black  yes          0.700      0.642    0.0572
+#> 1 black  white  no           0.355      0.306    0.0495
+#> 2 black  white  yes          0.645      0.694   -0.0495
+#> 3 white  black  no           0.306      0.355   -0.0495
+#> 4 white  black  yes          0.694      0.645    0.0495
 ```

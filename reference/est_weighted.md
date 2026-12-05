@@ -124,21 +124,21 @@ est_weighted(r_probs, turnout ~ 1, data=pseudo_vf)
 #>    Data: pseudo_vf
 #> Number of obs: 5,000; groups: 1
 #> Estimated distribution:
-#>     white black  hisp asian aian other
-#> no  0.315 0.335 0.357 0.468 0.53 0.329
-#> yes 0.685 0.665 0.643 0.532 0.47 0.671
+#>     white black  hisp asian  aian other
+#> no  0.315 0.334 0.365 0.488 0.516 0.326
+#> yes 0.685 0.666 0.635 0.512 0.484 0.674
 
 est = est_weighted(r_probs, turnout ~ zip, data=pseudo_vf)
 tidy(est, subgroup=TRUE)
 #> # A tibble: 7,416 × 4
 #>    zip   turnout race  estimate
 #>    <chr> <chr>   <chr>    <dbl>
-#>  1 28748 no      white    0.276
-#>  2 28748 yes     white    0.724
+#>  1 28748 no      white    0.275
+#>  2 28748 yes     white    0.725
 #>  3 28748 no      black    0.340
 #>  4 28748 yes     black    0.660
-#>  5 28748 no      hisp     0.147
-#>  6 28748 yes     hisp     0.853
+#>  5 28748 no      hisp     0.144
+#>  6 28748 yes     hisp     0.856
 #>  7 28748 no      asian    0.284
 #>  8 28748 yes     asian    0.716
 #>  9 28748 no      aian     0.211

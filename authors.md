@@ -18,7 +18,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/CoryMcCartan/birdie/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/CoryMcCartan/birdie/blob/v0.8.0/inst/CITATION)
 
 McCartan C, Goldin J, Ho DE, Imai K (2025). “Estimating Racial
 Disparities When Race is Not Observed.” *Journal of the American
