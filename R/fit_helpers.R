@@ -24,6 +24,11 @@
 #'   to the number of parameters for Anderson and DAAREM (default -1 allows the
 #'   order to be determined by problem size).
 #' @param anderson_restart Whether to use restarts in Anderson acceleration.
+#' @param threads The number of threads used in the EM and Bayes steps of the
+#'   `cat_dir()` and `cat_mixed()` models. The default of 1 runs these steps
+#'   serially, as in earlier versions. With more than one thread, the steps are
+#'   run in parallel with `RcppParallel`, and the estimates are identical to
+#'   those obtained with a single thread.
 #'
 #' @return A list containing the control parameters.
 #'
@@ -47,8 +52,9 @@
 birdie.ctrl <- function(abstol=1e-6, reltol=1e-6, max_iter=1000, fix_sigma=FALSE,
                         accel=c("squarem", "anderson", "daarem", "none"),
                         order=switch(match.arg(accel), none=0L, anderson=-1L, daarem=-1L, squarem=1L),
-                        anderson_restart=TRUE) {
+                        anderson_restart=TRUE, threads=1L) {
     stopifnot(max_iter >= 1)
+    stopifnot(length(threads) == 1, threads >= 1)
     stopifnot(abstol >= 0)
     stopifnot(reltol >= 0)
     stopifnot(is.logical(fix_sigma))
@@ -67,7 +73,13 @@ birdie.ctrl <- function(abstol=1e-6, reltol=1e-6, max_iter=1000, fix_sigma=FALSE
          restart = as.logical(anderson_restart),
          fix_sigma = fix_sigma,
          abstol = abstol,
-         reltol = reltol)
+         reltol = reltol,
+         threads = as.integer(threads))
+}
+
+# number of threads in a control list (1 for lists without the element)
+ctrl_threads <- function(ctrl) {
+    if (is.null(ctrl$threads)) 1L else as.integer(ctrl$threads)
 }
 
 vcov_to_se <- function(vcov, map) {

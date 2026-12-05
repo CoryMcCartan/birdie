@@ -28,8 +28,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // calc_bayes
-NumericMatrix calc_bayes(const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::VectorXd lik, const Eigen::Map<Eigen::MatrixXd> prior, int n_x, int n_y);
-RcppExport SEXP _birdie_calc_bayes(SEXP YSEXP, SEXP XSEXP, SEXP likSEXP, SEXP priorSEXP, SEXP n_xSEXP, SEXP n_ySEXP) {
+NumericMatrix calc_bayes(const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::VectorXd lik, const Eigen::Map<Eigen::MatrixXd> prior, int n_x, int n_y, int threads);
+RcppExport SEXP _birdie_calc_bayes(SEXP YSEXP, SEXP XSEXP, SEXP likSEXP, SEXP priorSEXP, SEXP n_xSEXP, SEXP n_ySEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< const Eigen::VectorXi >::type Y(YSEXP);
@@ -38,13 +38,14 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type prior(priorSEXP);
     Rcpp::traits::input_parameter< int >::type n_x(n_xSEXP);
     Rcpp::traits::input_parameter< int >::type n_y(n_ySEXP);
-    rcpp_result_gen = Rcpp::wrap(calc_bayes(Y, X, lik, prior, n_x, n_y));
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(calc_bayes(Y, X, lik, prior, n_x, n_y, threads));
     return rcpp_result_gen;
 END_RCPP
 }
 // dirichlet_map
-Eigen::VectorXd dirichlet_map(const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::Map<Eigen::MatrixXd> p_rxs, const Eigen::MatrixXd prior_yr, int n_x);
-RcppExport SEXP _birdie_dirichlet_map(SEXP YSEXP, SEXP XSEXP, SEXP p_rxsSEXP, SEXP prior_yrSEXP, SEXP n_xSEXP) {
+Eigen::VectorXd dirichlet_map(const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::Map<Eigen::MatrixXd> p_rxs, const Eigen::MatrixXd prior_yr, int n_x, int threads);
+RcppExport SEXP _birdie_dirichlet_map(SEXP YSEXP, SEXP XSEXP, SEXP p_rxsSEXP, SEXP prior_yrSEXP, SEXP n_xSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< const Eigen::VectorXi >::type Y(YSEXP);
@@ -52,13 +53,14 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type p_rxs(p_rxsSEXP);
     Rcpp::traits::input_parameter< const Eigen::MatrixXd >::type prior_yr(prior_yrSEXP);
     Rcpp::traits::input_parameter< int >::type n_x(n_xSEXP);
-    rcpp_result_gen = Rcpp::wrap(dirichlet_map(Y, X, p_rxs, prior_yr, n_x));
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(dirichlet_map(Y, X, p_rxs, prior_yr, n_x, threads));
     return rcpp_result_gen;
 END_RCPP
 }
 // em_dirichlet
-Eigen::VectorXd em_dirichlet(const Eigen::VectorXd curr, const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::Map<Eigen::MatrixXd> p_rxs, const Eigen::MatrixXd prior_yr, int n_x, bool sum_only);
-RcppExport SEXP _birdie_em_dirichlet(SEXP currSEXP, SEXP YSEXP, SEXP XSEXP, SEXP p_rxsSEXP, SEXP prior_yrSEXP, SEXP n_xSEXP, SEXP sum_onlySEXP) {
+Eigen::VectorXd em_dirichlet(const Eigen::VectorXd curr, const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::Map<Eigen::MatrixXd> p_rxs, const Eigen::MatrixXd prior_yr, int n_x, bool sum_only, int threads);
+RcppExport SEXP _birdie_em_dirichlet(SEXP currSEXP, SEXP YSEXP, SEXP XSEXP, SEXP p_rxsSEXP, SEXP prior_yrSEXP, SEXP n_xSEXP, SEXP sum_onlySEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< const Eigen::VectorXd >::type curr(currSEXP);
@@ -68,13 +70,14 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const Eigen::MatrixXd >::type prior_yr(prior_yrSEXP);
     Rcpp::traits::input_parameter< int >::type n_x(n_xSEXP);
     Rcpp::traits::input_parameter< bool >::type sum_only(sum_onlySEXP);
-    rcpp_result_gen = Rcpp::wrap(em_dirichlet(curr, Y, X, p_rxs, prior_yr, n_x, sum_only));
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(em_dirichlet(curr, Y, X, p_rxs, prior_yr, n_x, sum_only, threads));
     return rcpp_result_gen;
 END_RCPP
 }
 // em_dirichlet_wt
-Eigen::VectorXd em_dirichlet_wt(const Eigen::VectorXd curr, const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::VectorXd wt, const Eigen::Map<Eigen::MatrixXd> p_rxs, const Eigen::MatrixXd prior_yr, int n_x);
-RcppExport SEXP _birdie_em_dirichlet_wt(SEXP currSEXP, SEXP YSEXP, SEXP XSEXP, SEXP wtSEXP, SEXP p_rxsSEXP, SEXP prior_yrSEXP, SEXP n_xSEXP) {
+Eigen::VectorXd em_dirichlet_wt(const Eigen::VectorXd curr, const Eigen::VectorXi Y, const Eigen::VectorXi X, const Eigen::VectorXd wt, const Eigen::Map<Eigen::MatrixXd> p_rxs, const Eigen::MatrixXd prior_yr, int n_x, int threads);
+RcppExport SEXP _birdie_em_dirichlet_wt(SEXP currSEXP, SEXP YSEXP, SEXP XSEXP, SEXP wtSEXP, SEXP p_rxsSEXP, SEXP prior_yrSEXP, SEXP n_xSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< const Eigen::VectorXd >::type curr(currSEXP);
@@ -84,7 +87,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const Eigen::Map<Eigen::MatrixXd> >::type p_rxs(p_rxsSEXP);
     Rcpp::traits::input_parameter< const Eigen::MatrixXd >::type prior_yr(prior_yrSEXP);
     Rcpp::traits::input_parameter< int >::type n_x(n_xSEXP);
-    rcpp_result_gen = Rcpp::wrap(em_dirichlet_wt(curr, Y, X, wt, p_rxs, prior_yr, n_x));
+    Rcpp::traits::input_parameter< int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(em_dirichlet_wt(curr, Y, X, wt, p_rxs, prior_yr, n_x, threads));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -175,10 +179,10 @@ RcppExport SEXP _rcpp_module_boot_stan_fit4multinom_mod();
 
 static const R_CallMethodDef CallEntries[] = {
     {"_birdie_calc_bayes_bisg", (DL_FUNC) &_birdie_calc_bayes_bisg, 5},
-    {"_birdie_calc_bayes", (DL_FUNC) &_birdie_calc_bayes, 6},
-    {"_birdie_dirichlet_map", (DL_FUNC) &_birdie_dirichlet_map, 5},
-    {"_birdie_em_dirichlet", (DL_FUNC) &_birdie_em_dirichlet, 7},
-    {"_birdie_em_dirichlet_wt", (DL_FUNC) &_birdie_em_dirichlet_wt, 7},
+    {"_birdie_calc_bayes", (DL_FUNC) &_birdie_calc_bayes, 7},
+    {"_birdie_dirichlet_map", (DL_FUNC) &_birdie_dirichlet_map, 6},
+    {"_birdie_em_dirichlet", (DL_FUNC) &_birdie_em_dirichlet, 8},
+    {"_birdie_em_dirichlet_wt", (DL_FUNC) &_birdie_em_dirichlet_wt, 8},
     {"_birdie_gibbs_dir_step", (DL_FUNC) &_birdie_gibbs_dir_step, 6},
     {"_birdie_resid_mult", (DL_FUNC) &_birdie_resid_mult, 5},
     {"_birdie_safeexpoffset", (DL_FUNC) &_birdie_safeexpoffset, 1},

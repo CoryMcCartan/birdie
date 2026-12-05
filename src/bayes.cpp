@@ -31,7 +31,8 @@ NumericMatrix calc_bayes_bisg(const IntegerVector S, const IntegerVector GX,
     return out;
 }
 
-// rows in parallel; each entry is computed exactly as in a serial loop
+// Bayes' rule for a range of rows. The rows are independent of one another,
+// and each entry is computed with the same operations as in a serial loop.
 struct BayesWorker : public RcppParallel::Worker {
     const int *Y, *X;
     const double *lik, *prior;
@@ -68,13 +69,18 @@ struct BayesWorker : public RcppParallel::Worker {
 // [[Rcpp::export(rng=false)]]
 NumericMatrix calc_bayes(const Eigen::VectorXi Y, const Eigen::VectorXi X,
                          const Eigen::VectorXd lik,
-                         const Eigen::Map<Eigen::MatrixXd> prior, int n_x, int n_y) {
+                         const Eigen::Map<Eigen::MatrixXd> prior, int n_x, int n_y,
+                         int threads=1) {
     int n_r = prior.cols();
     std::size_t N = Y.size();
     NumericMatrix out(N, n_r);
     std::vector<double> sums(N);
     BayesWorker w(Y.data(), X.data(), lik.data(), prior.data(), out.begin(), sums.data(),
                   N, n_r, n_y);
-    RcppParallel::parallelFor(0, N, w, 65536);
+    if (threads > 1) {
+        RcppParallel::parallelFor(0, N, w, 65536, threads);
+    } else {
+        w(0, N);
+    }
     return out;
 }

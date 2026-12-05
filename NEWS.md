@@ -1,12 +1,14 @@
 # birdie (development version)
 
-* Faster EM for `cat_dir()` models. The EM steps no longer copy the race
-  probability matrix on every iteration, and they run in parallel with
-  RcppParallel (set the number of threads with
-  `RcppParallel::setThreadOptions()`). The estimates are identical to those of
-  earlier versions for any number of threads. On a voter file of 22.8 million
-  rows and 154 classes, an EM step took about 1 second on 16 threads, compared
-  with about 30 seconds before.
+* Faster EM for the `cat_dir()` and `cat_mixed()` models. The EM and Bayes
+  steps access the matrix of race probabilities in place rather than copying
+  it on each iteration.
+* New `threads` argument to `birdie.ctrl()`. With the default of 1, the EM and
+  Bayes steps are run serially, as in earlier versions. With more than one
+  thread, they are run in parallel with `RcppParallel`. The estimates are
+  identical for any number of threads. On a voter file of 22.8 million rows
+  and 154 classes, an EM step took about 1 second with 16 threads, compared to
+  about 30 seconds in earlier versions.
 
 # birdie 0.8.0
 

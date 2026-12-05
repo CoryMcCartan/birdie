@@ -19,8 +19,10 @@ em_cat_dir <- function(Y, p_rxs, formula, data, weights, prior, races, boot, ctr
     n_x = max(X)
     est_dim = c(n_r, n_y, n_x)
 
+    threads = ctrl_threads(ctrl)
+
     # init
-    ests = dirichlet_map(Y, X, p_rxs * weights, prior$alpha, n_x)
+    ests = dirichlet_map(Y, X, p_rxs * weights, prior$alpha, n_x, threads)
 
     # do EM (accelerated)
     pb_id = cli::cli_progress_bar("EM iterations", total=NA)
@@ -32,16 +34,16 @@ em_cat_dir <- function(Y, p_rxs, formula, data, weights, prior, races, boot, ctr
         curr[curr > 1] = 1 - 1e3*.Machine$double.eps
 
         if (use_w) {
-            .Call(`_birdie_em_dirichlet_wt`, curr, Y, X, weights, p_rxs, prior$alpha, n_x)
+            .Call(`_birdie_em_dirichlet_wt`, curr, Y, X, weights, p_rxs, prior$alpha, n_x, threads)
         } else {
-            .Call(`_birdie_em_dirichlet`, curr, Y, X, p_rxs, prior$alpha, n_x, FALSE)
+            .Call(`_birdie_em_dirichlet`, curr, Y, X, p_rxs, prior$alpha, n_x, FALSE, threads)
         }
     }, ctrl, n_x=n_x)
     cli::cli_progress_done(id=pb_id)
 
-    p_ryxs = calc_bayes(Y, X, res$ests, p_rxs, n_x, n_y)
+    p_ryxs = calc_bayes(Y, X, res$ests, p_rxs, n_x, n_y, threads)
     ones_mat = matrix(1, nrow=n_y, ncol=n_r)
-    est = dirichlet_map(Y, rep_along(Y, 1), p_ryxs * weights, ones_mat, 1) %>%
+    est = dirichlet_map(Y, rep_along(Y, 1), p_ryxs * weights, ones_mat, 1, threads) %>%
         matrix(n_y, n_r, byrow=TRUE)
     rownames(est) = nms
 
@@ -78,6 +80,7 @@ boot_cat_dir <- function(mle, R=10, Y, X, weights, p_rxs, prior, n_x, ctrl) {
     ones = rep_along(Y, 1)
     ones_mat = matrix(1, nrow=n_y, ncol=n_r)
     mk_wt = weight_maker(N, R, weights)
+    threads = ctrl_threads(ctrl)
 
     cli::cli_progress_bar("Bootstrapping", total=R)
     for (i in seq_len(R)) {
@@ -88,10 +91,10 @@ boot_cat_dir <- function(mle, R=10, Y, X, weights, p_rxs, prior, n_x, ctrl) {
             curr[curr < 0] = 0 + 1e3*.Machine$double.eps
             curr[curr > 1] = 1 - 1e3*.Machine$double.eps
 
-            .Call(`_birdie_em_dirichlet_wt`, curr, Y, X, wt, p_rxs, prior$alpha, n_x)
+            .Call(`_birdie_em_dirichlet_wt`, curr, Y, X, wt, p_rxs, prior$alpha, n_x, threads)
         }, ctrl, n_x=n_x)
 
-        out[, i] = em_dirichlet_wt(res$ests, Y, ones, wt, p_rxs, ones_mat, 1)
+        out[, i] = em_dirichlet_wt(res$ests, Y, ones, wt, p_rxs, ones_mat, 1, threads)
 
         cli::cli_progress_update()
     }
@@ -133,7 +136,8 @@ gibbs_cat_dir <- function(Y, p_rxs, formula, data, weights, prior, races, iter, 
     ests = matrix(nrow = prod(est_dim), ncol = as.integer(iter + warmup + 1))
     ests_glb = matrix(nrow = n_r*n_y, ncol = ncol(ests))
     p_ryxs = matrix(0, nrow = N, ncol = n_r)
-    ests[, 1] = dirichlet_map(Y, X, p_rxs * weights, prior$alpha, n_x)
+    threads = ctrl_threads(ctrl)
+    ests[, 1] = dirichlet_map(Y, X, p_rxs * weights, prior$alpha, n_x, threads)
     n_imp_ish = 50
     imp_ctr = 0
     R_imp = matrix(nrow = N, ncol = n_imp_ish + 1)
@@ -141,7 +145,7 @@ gibbs_cat_dir <- function(Y, p_rxs, formula, data, weights, prior, races, iter, 
     pb_id = cli::cli_progress_bar("Gibbs iterations", total=ncol(ests)-1)
     for (i in seq(2, ncol(ests))) {
         cli::cli_progress_update(id=pb_id)
-        p_ryxs_tmp = calc_bayes(Y, X, ests[, i-1], p_rxs, n_x, n_y)
+        p_ryxs_tmp = calc_bayes(Y, X, ests[, i-1], p_rxs, n_x, n_y, threads)
         if (i > 1 + warmup) {
             p_ryxs = p_ryxs + p_ryxs_tmp
             if (i %% (iter / 50) == 0) { # store
@@ -150,7 +154,7 @@ gibbs_cat_dir <- function(Y, p_rxs, formula, data, weights, prior, races, iter, 
             }
         }
         ests[, i] = gibbs_dir_step(Y, X, weights, p_ryxs_tmp, prior$alpha, n_x)
-        ests_glb[, i] = dirichlet_map(Y, ones_vec, p_ryxs_tmp * weights, ones_mat, 1)
+        ests_glb[, i] = dirichlet_map(Y, ones_vec, p_ryxs_tmp * weights, ones_mat, 1, threads)
     }
     cli::cli_progress_done(id=pb_id)
 

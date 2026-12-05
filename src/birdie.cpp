@@ -6,28 +6,30 @@
 
 // [[Rcpp::depends(RcppParallel)]]
 
-// The EM and MAP routines below take the R matrices as Eigen::Map (no copy)
-// and run in parallel with RcppParallel (thread count set with
-// RcppParallel::setThreadOptions()).
+// In the EM and MAP routines below, the matrix of race probabilities is
+// accessed in place through an Eigen::Map rather than copied on each call.
+// With `threads` greater than 1, the routines are run in parallel with
+// RcppParallel; with the default of 1, they are run serially.
 //
-// They return exactly the same values as a serial loop over the rows. Each
-// row i contributes pr_i = curr[idx + k] * p_rxs(i, k) / sum_k(...) to the
-// entries (k, Y[i], X[i]) of `post` and (k, X[i]) of `sums`, and each entry
-// only receives contributions from one column k. So the rows are processed
-// in blocks: first the normalizer of every row in the block is computed in
-// parallel over rows, with the same Eigen sum as the serial code; then the
-// contributions are added in parallel over the columns, each column adding
-// its rows in row order. Every entry sees the same operations in the same
-// order as in the serial loop, whatever the number of threads.
+// The results are identical to those of a serial loop over the rows for any
+// number of threads. Row i adds pr_i = curr[idx + k] * p_rxs(i, k) / s_i,
+// where s_i is the sum over k, to entry (k, Y[i], X[i]) of `post` and to
+// entry (k, X[i]) of `sums`. Each entry therefore receives terms from a single
+// column k. The rows are processed in blocks. Within a block, the normalizer
+// s_i of each row is first computed with the same Eigen sum as in the serial
+// code, in parallel over rows. The terms are then added in parallel over
+// columns, with the rows of each column added in row order. Each entry is
+// thus computed with the same operations, in the same order, as in the
+// serial loop.
 
-// only the large N x n_r matrix is mapped; the other inputs are small and
-// keep their by-value types, which also accept doubles for integer vectors
+// Only the N x n_r matrix is mapped. The other inputs are small and are passed
+// by value as before, which also converts doubles passed as integer vectors.
 typedef Eigen::Map<Eigen::MatrixXd> MapMat;
 
 static const std::size_t EM_BLOCK = 65536;
 
-// per-column accumulators: n_y * n_x entries of `post` (index y + n_y * x),
-// then the n_x entries of `sums`
+// accumulators for each column k: the n_y * n_x entries of `post` (at index
+// y + n_y * x), followed by the n_x entries of `sums`
 typedef std::vector<std::vector<double>> ColAcc;
 
 static ColAcc acc_init(const VectorXd &post, const MatrixXd &sums,
@@ -78,7 +80,8 @@ static void normalize_post(VectorXd &post, const MatrixXd &sums,
     }
 }
 
-// row normalizers for one block (curr == nullptr: no Bayes step, s = 1)
+// normalizers of the rows in one block (with curr == nullptr, as in the MAP
+// estimate, there is no Bayes step and s is not used)
 struct EmRowWorker : public RcppParallel::Worker {
     const double *curr, *P;
     const int *Y, *X;
@@ -107,7 +110,7 @@ struct EmRowWorker : public RcppParallel::Worker {
     }
 };
 
-// column contributions for one block
+// terms of the rows in one block, added column by column
 struct EmColWorker : public RcppParallel::Worker {
     const double *curr, *P, *wt;
     const int *X;
@@ -145,10 +148,22 @@ struct EmColWorker : public RcppParallel::Worker {
     }
 };
 
-// add the contributions of all rows to post and sums
+// run a worker over [begin, end), in parallel when threads > 1
+template <class W>
+static void run_rows(std::size_t begin, std::size_t end, W &worker,
+                     std::size_t grain, int threads) {
+    if (threads > 1) {
+        RcppParallel::parallelFor(begin, end, worker, grain, threads);
+    } else {
+        worker(begin, end);
+    }
+}
+
+// add the terms of all rows to post and sums
 static void em_accumulate(const double *curr, const double *wt,
                           const VectorXi &Y, const VectorXi &X, const MapMat &p_rxs,
-                          int n_y, int n_x, VectorXd &post, MatrixXd &sums) {
+                          int n_y, int n_x, VectorXd &post, MatrixXd &sums,
+                          int threads) {
     const std::size_t N = Y.size();
     const int n_r = p_rxs.cols();
     ColAcc acc = acc_init(post, sums, n_r, n_y, n_x);
@@ -159,10 +174,10 @@ static void em_accumulate(const double *curr, const double *wt,
         std::size_t len = std::min(B, N - off);
         EmRowWorker rows(curr, p_rxs.data(), Y.data(), X.data(), N, off, n_r, n_y,
                          s.data(), q.data());
-        RcppParallel::parallelFor(0, len, rows, 4096);
+        run_rows(0, len, rows, 4096, threads);
         EmColWorker cols(curr, p_rxs.data(), wt, X.data(), N, off, len, n_r, n_y, n_x,
                          s.data(), q.data(), acc);
-        RcppParallel::parallelFor(0, n_r, cols, 1);
+        run_rows(0, n_r, cols, 1, threads);
     }
     acc_store(acc, post, sums, n_r, n_y, n_x);
 }
@@ -173,14 +188,14 @@ static void em_accumulate(const double *curr, const double *wt,
 Eigen::VectorXd dirichlet_map(
         const Eigen::VectorXi Y, const Eigen::VectorXi X,
         const Eigen::Map<Eigen::MatrixXd> p_rxs, const Eigen::MatrixXd prior_yr,
-        int n_x) {
+        int n_x, int threads=1) {
     const int n_y = prior_yr.rows();
     const int n_r = p_rxs.cols();
 
     VectorXd post(n_x * n_y * n_r);
     MatrixXd sums(n_r, n_x);
     init_prior(prior_yr, n_r, n_y, n_x, post, sums);
-    em_accumulate(nullptr, nullptr, Y, X, p_rxs, n_y, n_x, post, sums);
+    em_accumulate(nullptr, nullptr, Y, X, p_rxs, n_y, n_x, post, sums, threads);
     normalize_post(post, sums, n_r, n_y, n_x);
 
     return post;
@@ -194,7 +209,7 @@ Eigen::VectorXd em_dirichlet(
         const Eigen::VectorXd curr,
         const Eigen::VectorXi Y, const Eigen::VectorXi X,
         const Eigen::Map<Eigen::MatrixXd> p_rxs, const Eigen::MatrixXd prior_yr,
-        int n_x, bool sum_only=false) {
+        int n_x, bool sum_only=false, int threads=1) {
     const int n_y = prior_yr.rows();
     const int n_r = p_rxs.cols();
 
@@ -209,7 +224,7 @@ Eigen::VectorXd em_dirichlet(
     }
 
     // do Bayes and sum
-    em_accumulate(curr.data(), nullptr, Y, X, p_rxs, n_y, n_x, post, sums);
+    em_accumulate(curr.data(), nullptr, Y, X, p_rxs, n_y, n_x, post, sums, threads);
 
     // convert to MLE
     if (!sum_only) {
@@ -226,7 +241,7 @@ Eigen::VectorXd em_dirichlet_wt(
         const Eigen::VectorXi Y, const Eigen::VectorXi X,
         const Eigen::VectorXd wt,
         const Eigen::Map<Eigen::MatrixXd> p_rxs, const Eigen::MatrixXd prior_yr,
-        int n_x) {
+        int n_x, int threads=1) {
     const int n_y = prior_yr.rows();
     const int n_r = p_rxs.cols();
 
@@ -236,7 +251,7 @@ Eigen::VectorXd em_dirichlet_wt(
     init_prior(prior_yr, n_r, n_y, n_x, post, sums);
 
     // do Bayes and sum
-    em_accumulate(curr.data(), wt.data(), Y, X, p_rxs, n_y, n_x, post, sums);
+    em_accumulate(curr.data(), wt.data(), Y, X, p_rxs, n_y, n_x, post, sums, threads);
 
     normalize_post(post, sums, n_r, n_y, n_x);
 

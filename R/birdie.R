@@ -201,7 +201,7 @@ birdie <- function(r_probs, formula, data, family=cat_dir(), prior=NULL, weights
         cli_abort("{.arg r_probs} must be a matrix or data frame.")
     }
     races = stringr::str_sub(colnames(p_rxs), nchar(prefix)+1L)
-    # the C++ routines read p_rxs in place, which requires double storage
+    # p_rxs is accessed in place by the C++ routines, which requires double storage
     if (!is.double(p_rxs)) storage.mode(p_rxs) = "double"
 
     # check types

@@ -107,11 +107,9 @@ test_that("BIRDiE catches errors", {
 })
 
 test_that("EM estimates do not depend on the number of threads", {
-    ctrl = birdie.ctrl(abstol=1e-3, max_iter=200)
     w = runif(nrow(pseudo_vf))
     fit_with = function(threads, ...) {
-        RcppParallel::setThreadOptions(numThreads = threads)
-        on.exit(RcppParallel::setThreadOptions(numThreads = "auto"))
+        ctrl = birdie.ctrl(abstol=1e-3, max_iter=200, threads=threads)
         birdie(r_probs, turnout ~ proc_zip(zip), data=pseudo_vf, ctrl=ctrl, ...)
     }
     expect_identical(fit_with(1)$est, fit_with(2)$est)

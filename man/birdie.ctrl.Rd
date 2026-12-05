@@ -11,7 +11,8 @@ birdie.ctrl(
   fix_sigma = FALSE,
   accel = c("squarem", "anderson", "daarem", "none"),
   order = switch(match.arg(accel), none = 0L, anderson = -1L, daarem = -1L, squarem = 1L),
-  anderson_restart = TRUE
+  anderson_restart = TRUE,
+  threads = 1L
 )
 }
 \arguments{
@@ -41,6 +42,12 @@ to the number of parameters for Anderson and DAAREM (default -1 allows the
 order to be determined by problem size).}
 
 \item{anderson_restart}{Whether to use restarts in Anderson acceleration.}
+
+\item{threads}{The number of threads used in the EM and Bayes steps of the
+\code{cat_dir()} and \code{cat_mixed()} models. The default of 1 runs these steps
+serially, as in earlier versions. With more than one thread, the steps are
+run in parallel with \code{RcppParallel}, and the estimates are identical to
+those obtained with a single thread.}
 }
 \value{
 A list containing the control parameters.

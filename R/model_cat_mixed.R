@@ -49,7 +49,8 @@ em_cat_mixed <- function(Y, p_rxs, formula, data, weights, prior, races, ctrl) {
 
 
     # init
-    ests = dirichlet_map(Y, idx_uniq, p_rxs * weights, ones_mat * 1.0001, n_uniq)
+    threads = ctrl_threads(ctrl)
+    ests = dirichlet_map(Y, idx_uniq, p_rxs * weights, ones_mat * 1.0001, n_uniq, threads)
     standata = list(
         n_y = n_y,
         N = N,
@@ -90,7 +91,7 @@ em_cat_mixed <- function(Y, p_rxs, formula, data, weights, prior, races, ctrl) {
         }
 
         cts = .Call(`_birdie_em_dirichlet`, ests_vec, Y, idx_uniq,
-                    p_rxs, ones_mat, n_uniq, TRUE) %>%
+                    p_rxs, ones_mat, n_uniq, TRUE, threads) %>%
             to_array_xyr(est_dim)
 
         all_converged = TRUE
@@ -133,8 +134,8 @@ em_cat_mixed <- function(Y, p_rxs, formula, data, weights, prior, races, ctrl) {
     ests = to_ests_vec(par_l, n_y, n_r, N)
 
     # final global mean and R|YXS
-    p_ryxs = calc_bayes(Y, idx_uniq, ests, p_rxs, n_uniq, n_y)
-    est = dirichlet_map(Y, ones, p_ryxs * weights, ones_mat, 1) %>%
+    p_ryxs = calc_bayes(Y, idx_uniq, ests, p_rxs, n_uniq, n_y, threads)
+    est = dirichlet_map(Y, ones, p_ryxs * weights, ones_mat, 1, threads) %>%
         matrix(n_y, n_r, byrow=TRUE)
     rownames(est) = nms
 
